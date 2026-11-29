@@ -1,0 +1,24 @@
+### scrapy startproject ###
+New Scrapy project 'WeatherSpider', using template directory 'C:\Users\mejba\AppData\Local\Doubao\User Data\sandbox_runtime\bases\fa694f517e5995233c80a9a8db5212c2\python\Lib\site-packages\scrapy\templates\project', created in:
+     E:\5th semester\python data processing\Assignment 4\Submission_UDDIN_MEJBAH_20243120031\Code\WeatherSpider
+
+ You can start your first spider with:
+     cd WeatherSpider
+     scrapy genspider example example.com
+
+### scrapy genspider everyCity weather.com.cn ###
+Created spider 'everyCity' using template 'basic' in module:
+  WeatherSpider.spiders.everyCity
+
+### scrapy version ###
+Scrapy 2.20.0
+
+### project tree ###
+scrapy.cfg
+WeatherSpider\__init__.py
+WeatherSpider\items.py
+WeatherSpider\middlewares.py
+WeatherSpider\pipelines.py
+WeatherSpider\settings.py
+WeatherSpider\spiders\__init__.py
+WeatherSpider\spiders\everyCity.py

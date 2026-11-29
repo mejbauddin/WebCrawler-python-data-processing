@@ -1,0 +1,38 @@
+[
+  {
+    "title": "PyCon Tajikistan 2026",
+    "url": "https://www.python.org/events/python-events/2259/",
+    "date": "2026-12-12T00:00:00+00:00",
+    "location": "Dushanbe, Tajikistan"
+  },
+  {
+    "title": "PyCon mini Tokyo 2026",
+    "url": "https://www.python.org/events/python-events/2257/",
+    "date": "2026-12-12T00:00:00+00:00",
+    "location": "Tokyo, Japan"
+  },
+  {
+    "title": "SciPy India 2026",
+    "url": "https://www.python.org/events/python-events/2200/",
+    "date": "2026-12-19T00:00:00+00:00",
+    "location": "Chennai, Tamil Nadu, India"
+  },
+  {
+    "title": "PyCon CI 2027",
+    "url": "https://www.python.org/events/python-events/2252/",
+    "date": "2027-01-22T00:00:00+00:00",
+    "location": "Abidjan, Côte d'Ivoire"
+  },
+  {
+    "title": "PyCon Namibia 2027",
+    "url": "https://www.python.org/events/python-events/2196/",
+    "date": "2027-02-26T00:00:00+00:00",
+    "location": "Windhoek, Namibia"
+  },
+  {
+    "title": "Hamburg Python Pizza 2027",
+    "url": "https://www.python.org/events/python-events/2258/",
+    "date": "2027-02-27T00:00:00+00:00",
+    "location": "Hamburg, Germany, and Online"
+  }
+]

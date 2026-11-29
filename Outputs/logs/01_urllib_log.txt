@@ -1,0 +1,29 @@
+========================================================================
+TASK 1  urllib.request  ->  Yunnan Weather Station
+========================================================================
+Request URL      : https://www.weather.com.cn/yunnan/index.shtml
+Request method   : GET
+User-Agent       : PythonDataAnalysisLab/2026 (Educational Web Crawler Experiment)
+status           : 200
+reason           : OK
+content-type     : text/html
+content-length   : None
+server           : openresty
+declared charset : utf-8
+raw bytes read   : 90328
+decoded chars    : 84390
+------------------------------------------------------------------------
+First 300 characters of decoded HTML:
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+
+<title>云南天气预报 - 云南 </title>
+
+<link  rel="icon" href="
+------------------------------------------------------------------------
+Saved decoded HTML -> E:\5th semester\python data processing\Assignment 4\Submission_UDDIN_MEJBAH_20243120031\Outputs\raw\yunnan_index.html

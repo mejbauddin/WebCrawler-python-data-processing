@@ -1,0 +1,9 @@
+========================================================================
+TASK 2  requests  ->  download Python logo (binary response)
+========================================================================
+Downloading: https://www.python.org/static/img/python-logo.png
+status       : 200
+content-type : image/png
+bytes        : 15770
+Saved binary file -> E:\5th semester\python data processing\Assignment 4\Submission_UDDIN_MEJBAH_20243120031\Outputs\pics\python-logo.png (15770 bytes)
+verified image   : PNG (580, 164) RGBA

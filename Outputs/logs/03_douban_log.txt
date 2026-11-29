@@ -1,0 +1,11 @@
+========================================================================
+TASK 3a  Requests + BeautifulSoup  ->  Douban Top 250 (page 1)
+========================================================================
+status      : 200
+final URL   : https://movie.douban.com/top250?start=0
+content-type: text/html; charset=utf-8
+records found: 25
+{'title': '肖申克的救赎', 'title_full': '肖申克的救赎 /\xa0The Shawshank Redemption /\xa0月黑高飞(港)  /  刺激1995(台)', 'url': 'https://movie.douban.com/subject/1292052/', 'rating': '9.7', 'votes': 3369055, 'votes_text': '3369055人评价', 'quote': '希望让人自由。', 'year': '1994'}
+{'title': '霸王别姬', 'title_full': '霸王别姬 /\xa0再见，我的妾  /  Farewell My Concubine', 'url': 'https://movie.douban.com/subject/1291546/', 'rating': '9.6', 'votes': 2468905, 'votes_text': '2468905人评价', 'quote': '风华绝代。', 'year': '1993'}
+{'title': '泰坦尼克号', 'title_full': '泰坦尼克号 /\xa0Titanic /\xa0铁达尼号(港 / 台)', 'url': 'https://movie.douban.com/subject/1292722/', 'rating': '9.5', 'votes': 2546401, 'votes_text': '2546401人评价', 'quote': '失去的才是永恒的。', 'year': '1997'}
+Saved JSON -> E:\5th semester\python data processing\Assignment 4\Submission_UDDIN_MEJBAH_20243120031\Outputs\top250.json

@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From urllib to Scrapy — Web Crawler Progressive Practice | UDDIN MEJBAH 20243120031</title>
+<style>
+:root{
+  --navy:#0e2a47; --navy2:#16395f; --blue:#2458a6; --blue2:#3b82f6; --sky:#e8f0fb;
+  --teal:#0f766e; --teal2:#14b8a6; --mint:#e7f6f2; --gold:#b45309; --gold2:#f59e0b;
+  --amber:#fff6e3; --red:#b91c1c; --redsoft:#fdecec; --green:#15803d; --greensoft:#e9f7ee;
+  --bg:#eef3fa; --card:#ffffff; --ink:#16263b; --muted:#5a6b82; --line:#dbe4f0;
+  --code:#0d1b2e; --code2:#13243c; --shadow:0 10px 30px rgba(14,42,71,.10);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:16.5px;line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+::selection{background:#bfdbfe}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:30px;max-width:1320px;margin:0 auto;padding:26px 26px 70px}
+.sidebar{position:sticky;top:18px;align-self:start;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px 16px;box-shadow:var(--shadow);max-height:calc(100vh - 36px);overflow:auto}
+.sidebar .brand{font-weight:800;color:var(--navy);font-size:14.5px;letter-spacing:.02em;line-height:1.4;padding:4px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.sidebar .brand small{display:block;color:var(--muted);font-weight:600;font-size:11.5px;margin-top:3px}
+.sidebar nav a{display:block;padding:7px 11px;color:#33465e;font-size:13.6px;font-weight:600;border-left:3px solid transparent;border-radius:0 8px 8px 0;margin:1px 0}
+.sidebar nav a:hover{background:var(--sky);color:var(--blue);text-decoration:none}
+.sidebar nav a.active{background:var(--sky);border-left-color:var(--blue);color:var(--blue)}
+.sidebar .navgroup{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#8a99ad;font-weight:800;padding:12px 11px 5px}
+
+main{min-width:0}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:30px 34px;margin-bottom:24px;box-shadow:var(--shadow);scroll-margin-top:18px}
+h1,h2,h3,h4{line-height:1.25;color:var(--navy)}
+h2{font-size:27px;margin:0 0 18px;padding-bottom:13px;border-bottom:3px solid var(--sky);position:relative}
+h2::after{content:"";position:absolute;left:0;bottom:-3px;width:96px;height:3px;background:linear-gradient(90deg,var(--blue2),var(--teal2));border-radius:3px}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;font-size:18px;margin-right:12px;vertical-align:middle;box-shadow:0 6px 14px rgba(36,88,166,.3)}
+h3{font-size:20.5px;margin:26px 0 10px;color:var(--navy2)}
+h3 .tag{font-size:12px;font-weight:800;color:var(--blue);background:var(--sky);border:1px solid #c9dbf2;padding:3px 9px;border-radius:999px;margin-right:9px;vertical-align:middle}
+h4{font-size:16.5px;margin:18px 0 7px;color:var(--navy2)}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:24px}
+li{margin:5px 0}
+code{font-family:Consolas,"Cascadia Code","Courier New",monospace;background:#eef3fa;color:#0b3d78;
+  padding:2px 6px;border-radius:6px;font-size:.88em;border:1px solid #dde7f3}
+strong{color:var(--navy)}
+.lead{font-size:18px;color:#33465e}
+
+/* ---------- hero ---------- */
+.hero{position:relative;border-radius:22px;overflow:hidden;color:#fff;margin-bottom:24px;min-height:380px;
+  display:flex;align-items:flex-end;box-shadow:0 22px 50px rgba(14,42,71,.28);border:1px solid rgba(255,255,255,.18)}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .overlay{position:absolute;inset:0;background:linear-gradient(100deg,rgba(8,26,46,.94) 0%,rgba(10,38,66,.82) 42%,rgba(15,118,110,.42) 100%)}
+.hero .inner{position:relative;z-index:2;padding:38px 42px;max-width:820px}
+.kicker{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+  color:#dff0ff;font-weight:800;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-bottom:16px;backdrop-filter:blur(4px)}
+.hero h1{color:#fff;font-size:clamp(30px,4.4vw,47px);margin:0 0 12px;letter-spacing:-.02em;max-width:16ch}
+.hero .sub{font-size:17px;color:#d7e6f7;max-width:64ch;margin:0 0 20px}
+.student{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.student .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 16px;backdrop-filter:blur(6px)}
+.student .chip b{display:block;font-size:15.5px;color:#fff}
+.student .chip span{font-size:12.5px;color:#cfe0f4}
+.hero .badges{margin-top:16px;display:flex;flex-wrap:wrap;gap:9px}
+.hero .badges span{font-size:12.5px;font-weight:700;background:linear-gradient(135deg,rgba(59,130,246,.85),rgba(20,184,166,.85));padding:6px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+
+/* ---------- KPI ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 6px}
+.kpi{background:linear-gradient(160deg,#f7faff,#eaf2fc);border:1px solid #d6e3f4;border-radius:14px;padding:16px 16px 14px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--blue2),var(--teal2))}
+.kpi .v{font-size:29px;font-weight:850;color:var(--navy);line-height:1.1}
+.kpi .l{font-size:12.8px;color:var(--muted);font-weight:650;margin-top:4px}
+.kpi.teal{background:linear-gradient(160deg,#f2fbf9,#e2f5f0);border-color:#c4e7df}
+.kpi.gold{background:linear-gradient(160deg,#fffaf0,#fdf0d6);border-color:#f0d9a8}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+table.data{width:100%;border-collapse:collapse;font-size:14.3px;background:#fff}
+table.data th{background:linear-gradient(180deg,#1b4a86,#2458a6);color:#fff;text-align:left;padding:11px 13px;font-weight:750;white-space:nowrap}
+table.data td{padding:10px 13px;border-bottom:1px solid #e8eef7;vertical-align:top}
+table.data tbody tr:nth-child(even){background:#f6f9fe}
+table.data tbody tr:hover{background:#eaf2fc}
+table.data td.num,table.data th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.data .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.pill.sun{background:#fef3c7;color:#92400e}
+.pill.cloud{background:#dbeafe;color:#1e40af}
+.pill.mix{background:#d1fae5;color:#065f46}
+.pill.ok{background:var(--greensoft);color:var(--green)}
+.pill.warn{background:var(--amber);color:var(--gold)}
+
+/* ---------- code ---------- */
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--code2);
+  border:1px solid #223650;border-bottom:0;border-radius:12px 12px 0 0;padding:9px 14px;margin:18px 0 0}
+.codehead .dots{display:flex;gap:7px}
+.codehead .dots i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.codehead .dots i:nth-child(1){background:#ff5f57}.codehead .dots i:nth-child(2){background:#febc2e}.codehead .dots i:nth-child(3){background:#28c840}
+.codehead .fname{color:#c6d6ea;font-size:13px;font-weight:700;font-family:Consolas,monospace;margin-left:8px}
+.codehead button{margin-left:auto;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:5px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
+.codehead button:hover{background:#173e79}
+pre.code{margin:0 0 18px;background:var(--code);color:#dce8f7;padding:17px 19px;overflow-x:auto;border-radius:0 0 12px 12px;
+  font-family:Consolas,"Cascadia Code",monospace;font-size:13.4px;line-height:1.62;white-space:pre;border:1px solid #223650}
+pre.code .c{color:#7d93ad;font-style:italic}
+pre.code .k{color:#82b6ff}
+pre.code .s{color:#9ee6b8}
+pre.code .f{color:#f0c674}
+
+/* ---------- figures ---------- */
+figure.fig{margin:20px 0;border:1px solid var(--line);background:#f8fbff;border-radius:14px;padding:14px 14px 12px}
+figure.fig img{display:block;margin:0 auto;border-radius:9px;box-shadow:0 8px 22px rgba(14,42,71,.13);cursor:zoom-in}
+figure.fig figcaption{margin-top:11px;font-size:13.6px;color:#46586f;line-height:1.6;padding:0 4px}
+figure.fig figcaption b{color:var(--navy)}
+.figgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.figgrid figure.fig{margin:0}
+@media(max-width:860px){.figgrid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- callouts ---------- */
+.callout{border-left:5px solid var(--blue);background:var(--sky);border-radius:0 12px 12px 0;padding:14px 18px;margin:16px 0;font-size:14.8px}
+.callout b{color:var(--navy)}
+.callout.warn{border-color:var(--gold2);background:var(--amber)}
+.callout.ok{border-color:var(--teal);background:var(--mint)}
+.callout.ethics{border-color:var(--red);background:var(--redsoft)}
+.callout .ct{font-weight:850;display:block;margin-bottom:4px;letter-spacing:.02em}
+
+/* ---------- misc ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.panel{background:#f5f9ff;border:1px solid var(--line);border-radius:12px;padding:15px 18px}
+.panel.teal{background:var(--mint);border-color:#c4e7df}
+.panel.gold{background:var(--amber);border-color:#f0d9a8}
+.panel h4{margin-top:0}
+.badge{display:inline-block;background:var(--mint);color:var(--teal);border:1px solid #bfe3db;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.blue{background:var(--sky);color:var(--blue);border-color:#c9dbf2}
+.badge.gold{background:var(--amber);color:var(--gold);border-color:#f0d9a8}
+.toc-inline{columns:2;font-size:14px}
+.toc-inline a{display:block;padding:3px 0}
+hr.soft{border:0;border-top:1px dashed var(--line);margin:22px 0}
+.src{font-size:12.8px;color:var(--muted)}
+.refs li{font-size:14.2px;margin:8px 0}
+.refs a{word-break:break-all}
+footer.foot{max-width:1320px;margin:0 auto;padding:0 26px 50px;color:var(--muted);font-size:13px;text-align:center}
+#lightbox{position:fixed;inset:0;background:rgba(6,18,34,.88);display:none;align-items:center;justify-content:center;z-index:999;padding:40px;cursor:zoom-out}
+#lightbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 30px 80px #000}
+#lightbox.show{display:flex}
+@media print{.sidebar,.codehead button,#lightbox{display:none!important}.layout{display:block;padding:0}section.card{box-shadow:none;break-inside:avoid-page;border:1px solid #ccc}body{background:#fff;font-size:12px}figure.fig{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">Python Data Processing &amp; Analysis<small>Assignment 4 · Web Crawler Practice</small></div>
+    <nav id="toc">
+      <div class="navgroup">Overview</div>
+      <a href="#summary">0 · Executive Summary</a>
+      <a href="#objectives">1 · Objectives &amp; Scope</a>
+      <a href="#environment">2 · Environment &amp; Reproducibility</a>
+      <a href="#foundation">3 · Conceptual Foundation</a>
+      <div class="navgroup">Experiments</div>
+      <a href="#exp1">4 · Exp 1 · urllib</a>
+      <a href="#exp2">5 · Exp 2 · Requests Download</a>
+      <a href="#exp3">6 · Exp 3 · BeautifulSoup</a>
+      <a href="#exp4">7 · Exp 4 · Scrapy Weather</a>
+      <div class="navgroup">Analysis</div>
+      <a href="#compare">8 · Control-Flow Comparison</a>
+      <a href="#agents">9 · AI-Agent Crawler Selection</a>
+      <a href="#ethics">10 · Ethics &amp; Robots.txt</a>
+      <a href="#troubleshoot">11 · Troubleshooting</a>
+      <a href="#conclusion">12 · Conclusion</a>
+      <a href="#refs">13 · References</a>
+      <a href="#appendix">A · Submission Manifest</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <img class="bg" src="assets/report_hero_banner.png" alt="Web crawling data network banner">
+      <div class="overlay"></div>
+      <div class="inner">
+        <span class="kicker">Laboratory Report · HTML5 · Real Execution</span>
+        <h1>From urllib to Scrapy: A Progressive Web-Crawling Laboratory</h1>
+        <p class="sub">A complete, reproducible journey from a single HTTP request to structured data extraction with BeautifulSoup and a production-style Scrapy pipeline — executed against live public websites and documented with real logs, data and screenshots.</p>
+        <div class="student">
+          <div class="chip"><b>UDDIN MEJBAH</b><span>Student ID · 20243120031</span></div>
+          <div class="chip"><b>Software Engineering</b><span>Major · Python Data Processing &amp; Analysis</span></div>
+          <div class="chip"><b>29 November 2026</b><span>Report date · UTC+3</span></div>
+        </div>
+        <div class="badges">
+          <span>4 Required Tasks Completed</span><span>Python 3.13.18</span><span>Scrapy 2.20.0</span><span>25 Douban Records</span><span>7 Weather Days</span><span>6 Events</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ 0 EXECUTIVE SUMMARY ============ -->
+    <section class="card" id="summary">
+      <h2><span class="num">0</span>Executive Summary</h2>
+      <p class="lead">This laboratory builds a <strong>progressive, end-to-end web-crawling capability</strong> — starting from a single <code>urllib.request</code> GET, moving to binary download with <code>requests</code>, structured extraction with <code>BeautifulSoup</code>, and finally a maintainable <strong>Scrapy</strong> project with an Item Pipeline that persists results to both <code>weather.txt</code> and <code>weather.jsonl</code>. Every experiment was executed against live public websites on <strong>29 November 2026</strong>; all terminal logs, raw HTML, JSON data, images and screenshots are included in the submission.</p>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="v">4 / 4</div><div class="l">Required crawling tasks completed &amp; verified</div></div>
+        <div class="kpi teal"><div class="v">38</div><div class="l">Structured records extracted (25 movies + 7 weather + 6 events)</div></div>
+        <div class="kpi gold"><div class="v">5</div><div class="l">Live public targets successfully requested (HTTP 200)</div></div>
+        <div class="kpi"><div class="v">21</div><div class="l">Real figures, diagrams, logs &amp; screenshots in this report</div></div>
+      </div>
+
+      <h3>At a glance — verified results</h3>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Task</th><th>Primary tool</th><th>Live target</th><th>Result</th><th>Persisted output</th></tr></thead>
+          <tbody>
+            <tr><td><b>1 · Yunnan weather page</b></td><td><code>urllib.request</code></td><td>weather.com.cn/yunnan</td><td><span class="pill ok">HTTP 200 · 90,328 B</span></td><td>Raw HTML + console log</td></tr>
+            <tr><td><b>2 · Python logo download</b></td><td><code>requests</code></td><td>python.org/static/img/python-logo.png</td><td><span class="pill ok">Valid PNG · 580×164</span></td><td><code>python-logo.png</code> (15,770 B)</td></tr>
+            <tr><td><b>3 · Douban Top 250</b></td><td><code>requests + BeautifulSoup</code></td><td>movie.douban.com/top250</td><td><span class="pill ok">25 movies parsed</span></td><td><code>top250.json</code></td></tr>
+            <tr><td><b>3b · Python.org events (fallback)</b></td><td><code>requests + BeautifulSoup</code></td><td>python.org/events/python-events</td><td><span class="pill ok">6 events parsed</span></td><td><code>python_events.json</code></td></tr>
+            <tr><td><b>4 · Kunming weather spider</b></td><td><code>Scrapy 2.20</code></td><td>weather.com.cn/weather/101290101</td><td><span class="pill ok">7 items · finished</span></td><td><code>weather.txt</code> + <code>weather.jsonl</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout ok"><span class="ct">Why this submission is "submission-ready"</span>
+        Each task follows the same scientific loop — <b>plan → request → inspect → parse → persist → verify</b> — and every claim in this report is backed by an included artifact: a terminal log image, a live browser screenshot, a generated chart, or a data file. The code is runnable, the outputs are real, and the report explains <i>why</i> each tool and step is used, not only what was typed.
+      </div>
+
+      <h3>Key learning outcomes</h3>
+      <ul>
+        <li><strong>HTTP fundamentals:</strong> request/response lifecycle, status codes, headers (<code>Content-Type</code>, <code>Content-Encoding</code>), encoding detection and binary vs. text bodies.</li>
+        <li><strong>Parsing layers:</strong> raw bytes → decoded HTML string → DOM tree → CSS-selector / XPath extraction → structured Python objects → JSON / text files.</li>
+        <li><strong>Tool selection:</strong> when <code>urllib</code> suffices, when <code>requests</code> simplifies the work, when BeautifulSoup is the right parser, and when Scrapy's asynchronous engine, middleware and pipelines justify the framework overhead.</li>
+        <li><strong>Engineering maturity:</strong> robust selectors with fallback logic, explicit timeouts and User-Agent headers, UTF-8 output, pipeline lifecycle methods, and honest documentation of a real markup change on the live Douban page.</li>
+        <li><strong>Responsible crawling:</strong> robots.txt inspection, polite single-request pacing, no authentication bypass, and clear separation of educational use from production scraping.</li>
+      </ul>
+    </section>
+
+    <!-- ============ 1 OBJECTIVES ============ -->
+    <section class="card" id="objectives">
+      <h2><span class="num">1</span>Learning Objectives, Scope &amp; Task Mapping</h2>
+      <p>The assignment is designed as a <strong>progressive practice</strong>: each experiment removes one layer of abstraction so the student understands the mechanism beneath the next tool. The table below maps every graded requirement to the evidence produced in this submission.</p>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Lab requirement</th><th>Skill demonstrated</th><th>Where in this report</th><th>Evidence in package</th></tr></thead>
+          <tbody>
+            <tr><td>Use <code>urllib.request</code> to GET the Yunnan weather page and print status / encoding / length</td><td>Standard-library HTTP client, response inspection</td><td>Section 4</td><td><code>Code/01_urllib_yunnan_weather.py</code>, log, raw HTML</td></tr>
+            <tr><td>Use <code>requests</code> to download <code>python-logo.png</code> in binary mode and verify the image</td><td>Binary streaming, <code>response.content</code>, Pillow verification</td><td>Section 5</td><td><code>Code/02_requests_download_python_logo.py</code>, PNG output</td></tr>
+            <tr><td>Use <code>requests + BeautifulSoup</code> to parse Douban Top 250 (with Python.org events fallback)</td><td>DOM traversal, CSS selectors, field mapping, JSON persistence</td><td>Section 6</td><td><code>Code/03_bs4_douban_top250.py</code>, <code>03b_bs4_python_events.py</code>, JSON</td></tr>
+            <tr><td>Build a Scrapy spider for Kunming weather with an Item Pipeline writing <code>weather.txt</code> (optional JSON Lines)</td><td>Scrapy project, spider, Item, Pipeline, settings, crawl lifecycle</td><td>Section 7</td><td><code>Code/WeatherSpider/</code>, <code>weather.txt</code>, <code>weather.jsonl</code></td></tr>
+            <tr><td>Explain the crawler flow and the role of each tool; explain Scrapy architecture and request lifecycle</td><td>Systems understanding, documentation</td><td>Sections 3, 7, 8</td><td>Diagrams + this report</td></tr>
+            <tr><td>Submit code, images, JSON, <code>weather.txt</code>; record environment, status and problems honestly</td><td>Reproducibility, evidence, reflection</td><td>Sections 2, 11, Appendix A</td><td>Full folder + ZIP</td></tr>
+            <tr><td>Optional: compare control flows; evaluate AI-agent crawlers (Crawl4AI, ScrapeGraphAI, Firecrawl)</td><td>Comparative analysis, technology evaluation</td><td>Sections 8, 9</td><td>Comparison diagram + selection matrix</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><span class="ct">Scope boundaries</span>
+        This is an <b>educational, single-page / small-scale</b> exercise. No login, CAPTCHA bypass, proxy rotation, distributed crawling or high-frequency scraping is attempted. The Douban task targets only the first page (<code>start=0</code>, 25 records) exactly as specified; the Scrapy spider targets the public 7-day Kunming forecast page. All network access is read-only GET requests.
+      </div>
+    </section>
+
+    <!-- ============ 2 ENVIRONMENT ============ -->
+    <section class="card" id="environment">
+      <h2><span class="num">2</span>Environment, Toolchain &amp; Reproducibility</h2>
+      <p>All experiments were executed on a Windows 11 workstation with Python 3.13.18. The exact package versions below were recorded from the live interpreter (<code>Outputs/logs/environment.txt</code>), so the submission is reproducible on any machine with the same or newer compatible versions.</p>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Component</th><th>Version</th><th>Role in the assignment</th></tr></thead>
+          <tbody>
+            <tr><td>Python</td><td><code>3.13.18</code> (CPython, 64-bit)</td><td>Runtime for all four experiments</td></tr>
+            <tr><td><code>requests</code></td><td>2.34.2</td><td>Human-friendly HTTP client (Tasks 2–3)</td></tr>
+            <tr><td><code>beautifulsoup4</code></td><td>4.15.0</td><td>HTML parsing / DOM traversal (Task 3)</td></tr>
+            <tr><td><code>lxml</code></td><td>6.0.2</td><td>Fast parser backend for BeautifulSoup</td></tr>
+            <tr><td><code>Scrapy</code></td><td>2.20.0</td><td>Asynchronous crawling framework (Task 4)</td></tr>
+            <tr><td><code>Twisted</code></td><td>26.10.0</td><td>Scrapy's event-driven networking engine</td></tr>
+            <tr><td><code>python-docx</code></td><td>1.2.0</td><td>Generation of the DOCX companion report</td></tr>
+            <tr><td><code>matplotlib</code> / <code>Pillow</code></td><td>3.11.2 / 13.0.0</td><td>Charts, terminal-log figures and image verification</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>2.1 Installing the toolchain</h3>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">PowerShell — install dependencies</span><button>Copy</button></div>
+<pre class="code"><span class="c"># From the submission root (or any Python 3.10+ environment)</span>
+python -m pip install --upgrade pip
+python -m pip install -r Code/requirements.txt
+<span class="c"># Verify the key imports</span>
+python -c "import requests, bs4, scrapy, PIL, matplotlib; print('OK', requests.__version__, bs4.__version__, scrapy.__version__)"</pre>
+
+      <h3>2.2 Real Scrapy project bootstrap (Task 4)</h3>
+      <p>The Scrapy project was generated with the framework's own scaffolding command, then a spider was created with <code>genspider</code>. The terminal figure below is the genuine setup session; the complete log is <code>Outputs/logs/04_scrapy_setup_log.txt</code>.</p>
+      <figure class="fig">
+        <img src="assets/term_04_setup.png" alt="Scrapy startproject and genspider terminal output">
+        <figcaption><b>Figure 2.1 —</b> Real terminal session: <code>scrapy startproject WeatherSpider</code> followed by <code>scrapy genspider everyCity weather.com.cn</code>. The generated project tree matches the standard Scrapy layout shown in the lab reference.</figcaption>
+      </figure>
+      <div class="callout warn"><span class="ct">Reproducibility note on Scrapy 2.20</span>
+        Scrapy 2.20 accepts the modern, no-argument Pipeline lifecycle methods <code>open_spider(self)</code>, <code>process_item(self, item)</code> and <code>close_spider(self)</code>. The legacy <code>(self, spider)</code> signatures emit <code>ScrapyDeprecationWarning</code>; the submitted pipelines use the current signatures and therefore run cleanly.
+      </div>
+    </section>
+
+    <!-- ============ 3 FOUNDATION ============ -->
+    <section class="card" id="foundation">
+      <h2><span class="num">3</span>Conceptual Foundation: HTTP → HTML → Structured Data</h2>
+      <p>Every crawler in this assignment — regardless of library — executes the same logical pipeline. Understanding this chain is what allows a student to debug any failure rather than memorise snippets.</p>
+
+      <figure class="fig">
+        <img src="assets/diag_pipeline.png" alt="Crawler data pipeline diagram">
+        <figcaption><b>Figure 3.1 —</b> The universal crawler data pipeline: <b>Request</b> (URL + headers) → <b>Transport</b> (TCP/TLS + HTTP) → <b>Response</b> (status + headers + body) → <b>Decode</b> (bytes → text using charset) → <b>Parse</b> (DOM / selectors) → <b>Extract</b> (fields) → <b>Validate</b> → <b>Persist</b> (JSON / TXT / image).</figcaption>
+      </figure>
+
+      <h3>3.1 The HTTP request–response cycle</h3>
+      <p>A crawler is an HTTP client. It sends a request line (<code>GET /path HTTP/1.1</code>), request headers (<code>Host</code>, <code>User-Agent</code>, <code>Accept</code>…) and receives a status line (<code>HTTP/1.1 200 OK</code>), response headers (<code>Content-Type</code>, <code>Content-Encoding</code>, <code>Content-Length</code>) and a body. The body is either <strong>text</strong> (HTML/JSON, decoded with a charset such as UTF-8/GBK) or <strong>binary</strong> (an image, decoded only by its format decoder). Task 1 inspects the text case; Task 2 inspects the binary case.</p>
+      <figure class="fig">
+        <img src="assets/diag_http_flow.png" alt="HTTP request response flow diagram">
+        <figcaption><b>Figure 3.2 —</b> The request/response lifecycle and the role of each layer: the application builds the request, the HTTP client handles connection and headers, the server returns status + headers + body, and the parser converts the body into usable data.</figcaption>
+      </figure>
+
+      <h3>3.2 From raw bytes to a queryable DOM</h3>
+      <p>HTML arrives as a byte stream. After charset decoding it becomes a string; a parser (<code>html.parser</code>, <code>lxml</code> or the browser engine) builds a <strong>Document Object Model</strong> — a tree of elements, attributes and text nodes. BeautifulSoup exposes this tree with CSS selectors (<code>select()</code>) and XPath (<code>find_all()</code>), so extraction becomes a declarative mapping from visual structure to data fields. The Scrapy spider in Task 4 uses the same idea through <code>response.css()</code> and <code>response.xpath()</code>, but inside an asynchronous engine.</p>
+
+      <div class="grid2">
+        <div class="panel"><h4>Why <code>urllib.request</code> (Task 1)</h4>
+          <p style="margin-bottom:0">Part of the Python standard library — zero installation, ideal for learning the raw request/response objects (<code>urlopen</code>, <code>read()</code>, <code>headers</code>, <code>status</code>). It proves the mechanism without hiding it behind a convenience API.</p></div>
+        <div class="panel teal"><h4>Why <code>requests</code> (Tasks 2–3)</h4>
+          <p style="margin-bottom:0">A polished HTTP client: <code>response.text</code> / <code>.content</code>, automatic encoding, timeouts, session headers and clean exceptions. It makes binary download and HTML retrieval concise and readable.</p></div>
+        <div class="panel gold"><h4>Why BeautifulSoup (Task 3)</h4>
+          <p style="margin-bottom:0">A tolerant HTML parser with a friendly selector API. It separates <i>fetching</i> (requests) from <i>parsing</i> (BeautifulSoup), which is the correct single-responsibility design and easy to test.</p></div>
+        <div class="panel"><h4>Why Scrapy (Task 4)</h4>
+          <p style="margin-bottom:0">A full framework: asynchronous scheduling, middleware, selectors, Items and Item Pipelines. It is the right tool when a crawl grows beyond one page and needs persistence, retries, caching and extensibility.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ 4 EXP 1 urllib ============ -->
+    <section class="card" id="exp1">
+      <h2><span class="num">4</span>Experiment 1 — Basic GET with <code>urllib.request</code></h2>
+      <p><span class="tag">Task 1</span><strong>Objective:</strong> retrieve the Yunnan provincial weather page with the Python standard library, inspect the raw HTTP response, decode it correctly and save the HTML as evidence. No third-party package is used, which makes the underlying mechanism explicit.</p>
+
+      <h3>4.1 Core implementation</h3>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">Code/01_urllib_yunnan_weather.py (excerpt)</span><button>Copy</button></div>
+<pre class="code">from urllib.request import Request, urlopen
+from urllib.error import URLError, HTTPError
+
+URL = "https://www.weather.com.cn/yunnan/index.shtml"
+USER_AGENT = "PythonDataAnalysisLab/2026 (Educational Web Crawler Experiment)"
+
+request = Request(URL, headers={"User-Agent": USER_AGENT})
+try:
+    with urlopen(request, timeout=15) as response:
+        print("status           :", response.status)
+        print("content-type     :", response.headers.get_content_type())
+        print("content-length   :", response.headers.get("Content-Length"))
+        print("server           :", response.headers.get("Server"))
+        charset = response.headers.get_content_charset() or "utf-8"
+        raw_bytes = response.read()                 # bytes, not str
+        html = raw_bytes.decode(charset, errors="replace")
+        print("raw bytes read   :", len(raw_bytes))
+        print("decoded chars    :", len(html))
+        Path("Outputs/raw/yunnan_index.html").write_text(html, encoding="utf-8")
+except HTTPError as exc:
+    print(f"HTTPError: {exc.code} {exc.reason}")
+except URLError as exc:
+    print(f"URLError: {exc.reason}")</pre>
+
+      <h3>4.2 Real execution evidence</h3>
+      <div class="figgrid">
+        <figure class="fig">
+          <img src="assets/term_01_urllib.png" alt="Terminal output of urllib experiment">
+          <figcaption><b>Figure 4.1 —</b> Genuine console output: HTTP <b>200</b>, <code>text/html; charset=utf-8</code>, server <code>openresty</code>, <b>90,328</b> raw bytes decoded to <b>84,390</b> characters; the first 300 characters of HTML are printed and the page is saved.</figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="assets/live_yunnan_page.png" alt="Live Yunnan weather page screenshot">
+          <figcaption><b>Figure 4.2 —</b> Live browser capture of the target page (<code>weather.com.cn/yunnan/index.shtml</code>) used to cross-check that the fetched HTML corresponds to the real public site.</figcaption>
+        </figure>
+      </div>
+
+      <h3>4.3 Observed response metadata</h3>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Field</th><th>Observed value</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Status</td><td><span class="pill ok">200 OK</span></td><td>The server accepted and answered the GET request.</td></tr>
+            <tr><td>Content-Type</td><td><code>text/html; charset=utf-8</code></td><td>Body is HTML text encoded in UTF-8.</td></tr>
+            <tr><td>Content-Length</td><td>90,328 bytes</td><td>Raw payload size before decoding.</td></tr>
+            <tr><td>Decoded length</td><td>84,390 characters</td><td>UTF-8 multi-byte Chinese characters reduce the character count vs. byte count.</td></tr>
+            <tr><td>Server</td><td><code>openresty</code></td><td>Nginx-based web platform used by China Weather Network.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout"><span class="ct">Scientific analysis</span>
+        The experiment demonstrates the <b>bytes → string</b> boundary: <code>response.read()</code> returns <code>bytes</code>, and the declared charset (<code>utf-8</code>) is used with <code>decode()</code>. Using <code>errors="replace"</code> prevents a single malformed byte from aborting the crawl, while the explicit educational <code>User-Agent</code> identifies the client. The <code>HTTPError</code> / <code>URLError</code> split distinguishes a server error status from a transport failure (DNS, timeout, connection refused).
+      </div>
+    </section>
+
+    <!-- ============ 5 EXP 2 REQUESTS IMAGE ============ -->
+    <section class="card" id="exp2">
+      <h2><span class="num">5</span>Experiment 2 — Binary Download with <code>requests</code></h2>
+      <p><span class="tag">Task 2</span><strong>Objective:</strong> download the official Python logo as a binary resource, validate the response is an image, write it byte-for-byte to disk and verify it with Pillow. This contrasts directly with the text decoding in Experiment 1.</p>
+
+      <h3>5.1 Core implementation</h3>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">Code/02_requests_download_python_logo.py (excerpt)</span><button>Copy</button></div>
+<pre class="code">import requests
+from PIL import Image
+
+response = requests.get(
+    "https://www.python.org/static/img/python-logo.png",
+    headers={"User-Agent": USER_AGENT},
+    timeout=(5, 20),                 # (connect timeout, read timeout)
+)
+response.raise_for_status()         # 4xx / 5xx -> exception
+
+content_type = response.headers.get("Content-Type", "")
+if not content_type.startswith("image/"):
+    raise ValueError(f"Response is not an image: {content_type}")
+
+out_path = Path("Outputs/pics/python-logo.png")
+out_path.write_bytes(response.content)   # raw bytes, no decoding
+
+with Image.open(out_path) as img:         # verify the saved file
+    print("verified image:", img.format, img.size, img.mode)</pre>
+
+      <h3>5.2 Execution result and downloaded asset</h3>
+      <div class="figgrid">
+        <figure class="fig">
+          <img src="assets/term_02_image.png" alt="Terminal output of image download">
+          <figcaption><b>Figure 5.1 —</b> Console evidence: status <b>200</b>, <code>image/png</code>, <b>15,770 bytes</b> written, and Pillow confirms <b>PNG · 580×164 · RGBA</b>.</figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="assets/python_logo.png" alt="Downloaded Python logo">
+          <figcaption><b>Figure 5.2 —</b> The actual downloaded file <code>Outputs/pics/python-logo.png</code> (580×164, RGBA). The image is a genuine binary artifact, not a placeholder.</figcaption>
+        </figure>
+      </div>
+
+      <div class="callout ok"><span class="ct">Why <code>.content</code> and not <code>.text</code>?</span>
+        <code>response.content</code> preserves the exact bytes for images, archives and other binary formats. <code>response.text</code> would attempt charset decoding and corrupt a PNG. The <code>Content-Type</code> guard is a defensive check: if the server returned an HTML error page with status 200, the script raises instead of silently saving an invalid file. <code>raise_for_status()</code> then ensures 4xx/5xx responses never reach the write step.
+      </div>
+    </section>
+
+    <!-- ============ 6 EXP 3 BEAUTIFULSOUP ============ -->
+    <section class="card" id="exp3">
+      <h2><span class="num">6</span>Experiment 3 — Structured Parsing with Requests + BeautifulSoup</h2>
+      <p><span class="tag">Task 3a · Primary</span><strong>Objective:</strong> parse the first page of Douban Movie Top 250, map each repeating <code>.item</code> card to a structured record, and export JSON. <span class="tag">Task 3b · Fallback</span> the same workflow is demonstrated on the openly accessible Python.org events page, exactly as the lab hand-out permits.</p>
+
+      <h3>6.1 Douban Top 250 — extraction logic</h3>
+      <p>The parser separates <strong>fetching</strong> (<code>requests</code>) from <strong>parsing</strong> (<code>BeautifulSoup</code> with the <code>lxml</code> backend). It iterates over <code>soup.select(".item")</code> — one card per movie — and reads the title, rating, votes, quote and year. A genuine markup change on the live 2026 page was handled with a <strong>dual-selector strategy</strong> (see Section 11).</p>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">Code/03_bs4_douban_top250.py (excerpt)</span><button>Copy</button></div>
+<pre class="code">response = requests.get(URL, headers=HEADERS, timeout=(5, 20))
+response.raise_for_status()
+response.encoding = response.apparent_encoding or "utf-8"
+soup = BeautifulSoup(response.text, "lxml")
+
+for card in soup.select(".item"):
+    title_link = card.select_one(".hd a")
+    rating     = card.select_one(".rating_num")
+    quote      = card.select_one(".quote span")
+    votes_int, votes_text = extract_votes(card)   # legacy + current markup
+    movies.append({
+        "title": title_link.select_one(".title").get_text(strip=True),
+        "url": title_link.get("href", ""),
+        "rating": rating.get_text(strip=True) if rating else "",
+        "votes": votes_int,
+        "votes_text": votes_text,
+        "quote": quote.get_text(strip=True) if quote else "",
+        "year": extract_year(card),
+    })
+
+Path("Outputs/top250.json").write_text(
+    json.dumps(movies, ensure_ascii=False, indent=2), encoding="utf-8")</pre>
+
+      <h3>6.2 Douban — real run, live page and data visualisation</h3>
+      <div class="figgrid">
+        <figure class="fig">
+          <img src="assets/term_03_douban.png" alt="Douban parsing terminal output">
+          <figcaption><b>Figure 6.1 —</b> Console evidence: HTTP <b>200</b>, <b>25 records</b> found, first records printed and <code>top250.json</code> saved (9,146 bytes).</figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="assets/live_douban_top250.png" alt="Live Douban Top 250 page">
+          <figcaption><b>Figure 6.2 —</b> Live browser capture of <code>movie.douban.com/top250?start=0</code>, confirming the parsed DOM corresponds to the public ranking page.</figcaption>
+        </figure>
+      </div>
+
+      <figure class="fig">
+        <img src="assets/chart_douban_top10.png" alt="Top 10 Douban movies by vote count chart">
+        <figcaption><b>Figure 6.3 —</b> Top 10 movies on page 1 ranked by number of raters (votes), computed from the extracted <code>votes</code> field. Vote count reflects audience engagement rather than rating score; for example <i>The Shawshank Redemption</i> leads both rating (9.7) and votes (3.37M).</figcaption>
+      </figure>
+
+      <h4>Top 10 records by votes (extracted from <code>Outputs/top250.json</code>)</h4>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>#</th><th>Title</th><th class="num">Rating</th><th class="num">Votes</th><th class="num">Year</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><b>肖申克的救赎</b> · The Shawshank Redemption</td><td class="num">9.7</td><td class="num">3,369,055</td><td class="num">1994</td></tr>
+            <tr><td>2</td><td>这个杀手不太冷 · Léon</td><td class="num">9.4</td><td class="num">2,589,525</td><td class="num">1994</td></tr>
+            <tr><td>3</td><td>千与千寻 · Spirited Away</td><td class="num">9.4</td><td class="num">2,584,863</td><td class="num">2001</td></tr>
+            <tr><td>4</td><td>泰坦尼克号 · Titanic</td><td class="num">9.5</td><td class="num">2,546,401</td><td class="num">1997</td></tr>
+            <tr><td>5</td><td>阿甘正传 · Forrest Gump</td><td class="num">9.5</td><td class="num">2,471,437</td><td class="num">1994</td></tr>
+            <tr><td>6</td><td>霸王别姬 · Farewell My Concubine</td><td class="num">9.6</td><td class="num">2,468,905</td><td class="num">1993</td></tr>
+            <tr><td>7</td><td>疯狂动物城 · Zootopia</td><td class="num">9.3</td><td class="num">2,372,884</td><td class="num">2016</td></tr>
+            <tr><td>8</td><td>盗梦空间 · Inception</td><td class="num">9.4</td><td class="num">2,371,304</td><td class="num">2010</td></tr>
+            <tr><td>9</td><td>星际穿越 · Interstellar</td><td class="num">9.4</td><td class="num">2,244,027</td><td class="num">2014</td></tr>
+            <tr><td>10</td><td>三傻大闹宝莱坞 · 3 Idiots</td><td class="num">9.2</td><td class="num">2,113,660</td><td class="num">2009</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">The full 25-record dataset (including original titles, detail URLs, quotes and years) is in <code>Outputs/top250.json</code>. Example quote extracted for the #1 film: <em>“希望让人自由。”</em> (“Hope is a good thing, maybe the best of things.”).</p>
+
+      <h3>6.3 Python.org events — sanctioned fallback (Task 3b)</h3>
+      <p>When a target restricts automated access, the lab permits an equivalent parsing exercise on the openly accessible Python.org events listing. The identical workflow is applied: locate a repeating container (<code>ul.list-recent-events &gt; li</code>), extract fields, normalise relative URLs with <code>urljoin</code>, and export JSON.</p>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">Code/03b_bs4_python_events.py (excerpt)</span><button>Copy</button></div>
+<pre class="code">soup = BeautifulSoup(response.content, "lxml")
+for row in soup.select("ul.list-recent-events > li"):
+    link = row.select_one(".event-title a")
+    time_node = row.select_one("time")
+    location = row.select_one(".event-location")
+    events.append({
+        "title": link.get_text(" ", strip=True),
+        "url": urljoin(response.url, link.get("href", "")),
+        "date": time_node.get("datetime", "") if time_node else "",
+        "location": location.get_text(" ", strip=True) if location else "",
+    })
+Path("Outputs/python_events.json").write_text(
+    json.dumps(events, ensure_ascii=False, indent=2), encoding="utf-8")</pre>
+
+      <div class="figgrid">
+        <figure class="fig">
+          <img src="assets/term_03b_events.png" alt="Python events terminal output">
+          <figcaption><b>Figure 6.4 —</b> Console evidence: <b>6 events</b> parsed from the live Python.org events page and saved to <code>python_events.json</code>.</figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="assets/live_python_events.png" alt="Live Python.org events page">
+          <figcaption><b>Figure 6.5 —</b> Live browser capture of <code>python.org/events/python-events/</code> used for DOM cross-checking.</figcaption>
+        </figure>
+      </div>
+
+      <figure class="fig">
+        <img src="assets/chart_events.png" alt="Upcoming Python events by country chart">
+        <figcaption><b>Figure 6.6 —</b> Geographic distribution of the six extracted events (country parsed from the location field; “Hamburg, Germany, and Online” is counted under Germany).</figcaption>
+      </figure>
+
+      <h4>Extracted events (<code>Outputs/python_events.json</code>)</h4>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Date (UTC)</th><th>Event</th><th>Location</th></tr></thead>
+          <tbody>
+            <tr><td>2026-12-12</td><td>PyCon Tajikistan 2026</td><td>Dushanbe, Tajikistan</td></tr>
+            <tr><td>2026-12-12</td><td>PyCon mini Tokyo 2026</td><td>Tokyo, Japan</td></tr>
+            <tr><td>2026-12-19</td><td>SciPy India 2026</td><td>Chennai, Tamil Nadu, India</td></tr>
+            <tr><td>2027-01-22</td><td>PyCon CI 2027</td><td>Abidjan, Côte d’Ivoire</td></tr>
+            <tr><td>2027-02-26</td><td>PyCon Namibia 2027</td><td>Windhoek, Namibia</td></tr>
+            <tr><td>2027-02-27</td><td>Hamburg Python Pizza 2027</td><td>Hamburg, Germany, and Online</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><span class="ct">Design note — why a fallback is good engineering</span>
+        The fallback is not a shortcut: it proves the <b>same parsing competence</b> (repeating containers, field extraction, URL normalisation, JSON export) on a target that permits automated access. The primary Douban script additionally contains a fail-safe: if zero <code>.item</code> cards are found it saves the raw HTML and raises a clear error instead of attempting any login or anti-bot bypass.
+      </div>
+    </section>
+
+    <!-- ============ 7 EXP 4 SCRAPY ============ -->
+    <section class="card" id="exp4">
+      <h2><span class="num">7</span>Experiment 4 — Scrapy Kunming Weather Spider with Item Pipeline</h2>
+      <p><span class="tag">Task 4</span><strong>Objective:</strong> scaffold a real Scrapy project, write a spider that extracts the 7-day Kunming forecast, and implement an Item Pipeline that writes one human-readable line per day to <code>weather.txt</code> — plus the optional JSON Lines output to <code>weather.jsonl</code>. The crawl was executed for real and finished cleanly.</p>
+
+      <h3>7.1 Scrapy architecture and the request lifecycle</h3>
+      <p>Scrapy is an <strong>asynchronous, event-driven</strong> framework built on Twisted. The <em>Engine</em> orchestrates data flow between components; the <em>Scheduler</em> queues requests; the <em>Downloader</em> performs HTTP; <em>Downloader Middlewares</em> sit between Engine and Downloader; the <em>Spider</em> parses responses and yields Items or new Requests; <em>Item Pipelines</em> process, validate and persist Items; <em>Spider Middlewares</em> sit between Engine and Spider.</p>
+      <figure class="fig">
+        <img src="assets/diag_scrapy_arch.png" alt="Scrapy architecture diagram">
+        <figcaption><b>Figure 7.1 —</b> Scrapy component architecture. The Engine drives a closed loop: requests leave the Spider through the Scheduler and Downloader, responses return to the Spider, and yielded Items flow through the Item Pipeline while new Requests re-enter the Scheduler.</figcaption>
+      </figure>
+      <div class="callout"><span class="ct">Request / response lifecycle (step by step)</span>
+        <ol style="margin:6px 0">
+          <li>The Spider yields its initial request(s) from <code>start_urls</code>; the Engine sends them to the <b>Scheduler</b>.</li>
+          <li>The Scheduler enqueues and de-duplicates requests; the Engine pulls the next one and passes it through <b>Downloader Middlewares</b> to the <b>Downloader</b>.</li>
+          <li>The Downloader executes the HTTP request (respecting <code>ROBOTSTXT_OBEY</code>, delays and concurrency) and returns a <b>Response</b>.</li>
+          <li>The response passes back through Downloader Middlewares and is handed to the Spider's <code>parse()</code> callback.</li>
+          <li><code>parse()</code> uses <code>response.css()</code> / <code>response.xpath()</code> and yields <b>Items</b> (data) and/or new <b>Requests</b> (links to follow).</li>
+          <li>Yielded Items enter the <b>Item Pipeline</b> (here: write <code>weather.txt</code> and <code>weather.jsonl</code>); new Requests re-enter the Scheduler. The loop ends when the queue is empty and <code>finish_reason = finished</code>.</li>
+        </ol>
+      </div>
+
+      <h3>7.2 Project structure (generated by <code>scrapy startproject</code> + <code>genspider</code>)</h3>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">Code/WeatherSpider/ — submitted Scrapy project</span></div>
+<pre class="code">WeatherSpider/
+├── scrapy.cfg                         # Scrapy deployment / project config
+├── weather.txt                        # real crawl output (required)
+├── weather.jsonl                      # real crawl output (optional JSON Lines)
+└── WeatherSpider/
+    ├── __init__.py
+    ├── items.py                       # WeatherSpiderItem (7 fields)
+    ├── middlewares.py                 # default middlewares (unchanged)
+    ├── pipelines.py                   # WeatherSpiderPipeline + JSONL pipeline
+    ├── settings.py                    # robots, delay, pipelines, UA
+    └── spiders/
+        ├── __init__.py
+        └── everyCity.py               # EveryCitySpider (name = "everyCity")</pre>
+
+      <h3>7.3 Item definition — the data contract</h3>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">WeatherSpider/items.py</span><button>Copy</button></div>
+<pre class="code">import scrapy
+
+class WeatherSpiderItem(scrapy.Item):
+    city       = scrapy.Field()   # 昆明
+    date       = scrapy.Field()   # 29日（今天）
+    weather    = scrapy.Field()   # 晴 / 晴转多云 ...
+    high       = scrapy.Field()   # daytime high, e.g. 16
+    low        = scrapy.Field()   # night low, e.g. 0℃
+    wind       = scrapy.Field()   # direction(s) + force
+    source_url = scrapy.Field()   # absolute page URL</pre>
+
+      <h3>7.4 Spider — DOM-to-field mapping</h3>
+      <p>The live 7-day forecast list is <code>ul.t.clearfix &gt; li</code>; each <code>&lt;li&gt;</code> is one day. The mapping below was verified against the live DOM on 2026-11-29. The weather text prefers the clean <code>title</code> attribute and falls back to visible text; wind directions are de-duplicated (day/night repeat the same direction) before appending the force label.</p>
+      <figure class="fig">
+        <img src="assets/diag_dom_mapping.png" alt="DOM to field mapping diagram">
+        <figcaption><b>Figure 7.2 —</b> Selector-to-field mapping for one forecast <code>&lt;li&gt;</code>: <code>h1</code>→date, <code>p.wea</code>→weather, <code>p.tem span/i</code>→high/low, <code>p.win em span</code>→wind direction, <code>p.win i</code>→wind force.</figcaption>
+      </figure>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">WeatherSpider/spiders/everyCity.py</span><button>Copy</button></div>
+<pre class="code">import scrapy
+from ..items import WeatherSpiderItem
+
+class EveryCitySpider(scrapy.Spider):
+    name = "everyCity"
+    allowed_domains = ["weather.com.cn"]
+    start_urls = ["https://www.weather.com.cn/weather/101290101.shtml"]
+
+    def parse(self, response):
+        for day in response.css("ul.t.clearfix > li"):
+            item = WeatherSpiderItem()
+            item["city"] = "昆明"
+            item["date"] = day.css("h1::text").get(default="").strip()
+            item["weather"] = (
+                day.css("p.wea::attr(title)").get()
+                or day.css("p.wea::text").get(default="")
+            ).strip()
+            item["high"] = day.css("p.tem span::text").get(default="").strip()
+            item["low"]  = day.css("p.tem i::text").get(default="").strip()
+            directions = day.css("p.win em span::attr(title)").getall()
+            directions = list(dict.fromkeys(directions))      # de-dup, keep order
+            wind_level = day.css("p.win i::text").get(default="").strip()
+            item["wind"] = "、".join(directions + ([wind_level] if wind_level else []))
+            item["source_url"] = response.url
+            yield item</pre>
+
+      <h3>7.5 Settings — polite, reproducible crawl</h3>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">WeatherSpider/settings.py (required block)</span><button>Copy</button></div>
+<pre class="code">ROBOTSTXT_OBEY = True            # respect weather.com.cn/robots.txt
+CONCURRENT_REQUESTS = 1          # one request at a time
+DOWNLOAD_DELAY = 1.0             # 1 second between requests
+ITEM_PIPELINES = {
+    "WeatherSpider.pipelines.WeatherSpiderPipeline": 300,
+    "WeatherSpider.pipelines.WeatherJsonLinesPipeline": 400,
+}
+USER_AGENT = "PythonDataAnalysisLab/2026 (Educational Web Crawler Experiment; contact: student@example.edu)"
+CONCURRENT_REQUESTS_PER_DOMAIN = 1
+FEED_EXPORT_ENCODING = "utf-8"
+LOG_LEVEL = "INFO"</pre>
+
+      <h3>7.6 Item Pipeline — persistence lifecycle</h3>
+      <p>The required pipeline opens <code>weather.txt</code> once in <code>open_spider</code>, writes one formatted line per Item in <code>process_item</code>, and closes the file in <code>close_spider</code>. A second pipeline writes the same records as JSON Lines. The modern no-argument lifecycle signatures match Scrapy 2.20 and run without deprecation warnings.</p>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">WeatherSpider/pipelines.py</span><button>Copy</button></div>
+<pre class="code">import json
+
+class WeatherSpiderPipeline:
+    def open_spider(self):
+        self.file = open("weather.txt", "w", encoding="utf-8")
+
+    def process_item(self, item):
+        line = (f"{item['city']} | {item['date']} | {item['weather']} | "
+                f"{item['high']}/{item['low']} | {item['wind']}\n")
+        self.file.write(line)
+        return item
+
+    def close_spider(self):
+        self.file.close()
+
+class WeatherJsonLinesPipeline:
+    def open_spider(self):
+        self.file = open("weather.jsonl", "w", encoding="utf-8")
+
+    def process_item(self, item):
+        self.file.write(json.dumps(dict(item), ensure_ascii=False) + "\n")
+        return item
+
+    def close_spider(self):
+        self.file.close()</pre>
+
+      <h3>7.7 Real crawl execution and statistics</h3>
+      <figure class="fig">
+        <img src="assets/term_04_scrapy.png" alt="Scrapy crawl terminal output">
+        <figcaption><b>Figure 7.3 —</b> Genuine <code>scrapy crawl everyCity</code> session. The crawl issued <b>2 requests</b> (robots.txt + forecast page), both <b>HTTP 200</b>, scraped <b>7 items</b>, and ended with <code>finish_reason: finished</code>. The full log is <code>Outputs/logs/04_scrapy_crawl_log.txt</code>.</figcaption>
+      </figure>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Crawl statistic</th><th>Value</th><th>Interpretation</th></tr></thead>
+          <tbody>
+            <tr><td><code>item_scraped_count</code></td><td class="num">7</td><td>Seven forecast days yielded and passed through pipelines.</td></tr>
+            <tr><td><code>response_received_count</code></td><td class="num">2</td><td>robots.txt + the forecast page (no retries/errors).</td></tr>
+            <tr><td><code>finish_reason</code></td><td><span class="pill ok">finished</span></td><td>Clean completion; queue emptied normally.</td></tr>
+            <tr><td>Robots policy</td><td><code>ROBOTSTXT_OBEY=True</code></td><td>weather.com.cn robots.txt allows <code>/</code> for all agents.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.8 Extracted Kunming 7-day forecast (<code>weather.txt</code>)</h3>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Date</th><th>Weather</th><th>High / Low</th><th>Wind</th></tr></thead>
+          <tbody>
+            <tr><td>29日（今天）</td><td><span class="pill sun">晴</span></td><td>16 / 0 ℃</td><td>西南风、&lt;3级</td></tr>
+            <tr><td>30日（明天）</td><td><span class="pill mix">晴转多云</span></td><td>17 / 1 ℃</td><td>西南风、3-4级转&lt;3级</td></tr>
+            <tr><td>1日（后天）</td><td><span class="pill cloud">多云</span></td><td>18 / 4 ℃</td><td>西南风、3-4级转&lt;3级</td></tr>
+            <tr><td>2日（周三）</td><td><span class="pill sun">晴</span></td><td>18 / 4 ℃</td><td>西南风、&lt;3级</td></tr>
+            <tr><td>3日（周四）</td><td><span class="pill sun">晴</span></td><td>19 / 6 ℃</td><td>西南风、&lt;3级</td></tr>
+            <tr><td>4日（周五）</td><td><span class="pill sun">晴</span></td><td>19 / 7 ℃</td><td>西南风、3-4级转&lt;3级</td></tr>
+            <tr><td>5日（周六）</td><td><span class="pill sun">晴</span></td><td>19 / 8 ℃</td><td>西南风、3-4级转&lt;3级</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="figgrid">
+        <figure class="fig">
+          <img src="assets/chart_temperatures.png" alt="Kunming high low temperature chart">
+          <figcaption><b>Figure 7.4 —</b> High/low temperature trend across the seven days. Kunming’s “Spring City” climate is visible: mild highs (16–19 ℃) and cool nights (0–8 ℃) with a clear warming trend.</figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="assets/chart_weather_donut.png" alt="Weather condition distribution donut">
+          <figcaption><b>Figure 7.5 —</b> Condition distribution: 5 sunny days, 1 sunny-to-cloudy transition and 1 cloudy day — predominantly clear skies for the forecast window.</figcaption>
+        </figure>
+      </div>
+      <figure class="fig">
+        <img src="assets/live_kunming_weather.png" alt="Live Kunming weather page screenshot">
+        <figcaption><b>Figure 7.6 —</b> Live browser capture of <code>weather.com.cn/weather/101290101.shtml</code>, the exact page the spider parsed; the seven-day panel matches the extracted table.</figcaption>
+      </figure>
+
+      <h3>7.9 Optional JSON Lines output (<code>weather.jsonl</code>)</h3>
+      <p>Each line is a self-contained JSON object, ideal for streaming ingestion into pandas, databases or data pipelines. First record shown:</p>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">WeatherSpider/weather.jsonl (first line)</span></div>
+<pre class="code">{"city": "昆明", "date": "29日（今天）", "weather": "晴", "high": "16", "low": "0℃", "wind": "西南风、<3级", "source_url": "https://www.weather.com.cn/weather/101290101.shtml"}</pre>
+      <div class="callout ok"><span class="ct">Pipeline design rationale</span>
+        Persistence is <b>decoupled</b> from crawling: the Spider only yields Items and never writes files; the Pipeline owns storage. This separation lets the same Spider feed <code>weather.txt</code>, <code>weather.jsonl</code>, a database or an API by adding another pipeline with a different priority, without touching extraction logic. The file is opened once per crawl (<code>open_spider</code>) rather than per item, avoiding repeated open/close overhead.
+      </div>
+    </section>
+
+    <!-- ============ 8 COMPARISON ============ -->
+    <section class="card" id="compare">
+      <h2><span class="num">8</span>Comparative Analysis — Scripted Parsing vs. Scrapy Control Flow</h2>
+      <p>The optional comparison asks when a straightforward <code>requests + BeautifulSoup</code> script is preferable to a full Scrapy project. The two approaches solve the same problem but organise control flow differently.</p>
+      <figure class="fig">
+        <img src="assets/diag_control_flow.png" alt="Control flow comparison diagram">
+        <figcaption><b>Figure 8.1 —</b> Control-flow comparison. <b>Left:</b> a linear, top-to-bottom script (fetch → parse → save) with explicit loops. <b>Right:</b> Scrapy’s event-driven callback graph (Engine → Scheduler → Downloader → Spider → Pipeline), where responses trigger <code>parse()</code> and yielded Requests re-enter the scheduler.</figcaption>
+      </figure>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Dimension</th><th>requests + BeautifulSoup (Tasks 2–3)</th><th>Scrapy (Task 4)</th></tr></thead>
+          <tbody>
+            <tr><td>Execution model</td><td>Synchronous, linear script; one statement after another.</td><td>Asynchronous, event-driven on Twisted; callbacks and a scheduler.</td></tr>
+            <tr><td>Control flow</td><td>Explicit <code>for</code> loops and function calls; easy to read top-down.</td><td>Callback graph: <code>parse()</code> yields Items/Requests; framework drives the loop.</td></tr>
+            <tr><td>Concurrency / pacing</td><td>Manual; add <code>time.sleep()</code> and threading if needed.</td><td>Built-in <code>CONCURRENT_REQUESTS</code>, <code>DOWNLOAD_DELAY</code>, per-domain limits.</td></tr>
+            <tr><td>Persistence</td><td>You open/write files or <code>json.dump</code> directly.</td><td>Item Pipelines with lifecycle hooks; multiple outputs and backends.</td></tr>
+            <tr><td>Robustness</td><td>Manual retries, timeouts and exception handling.</td><td>Built-in retries, redirects, cookies, middlewares, stats and logging.</td></tr>
+            <tr><td>Extensibility</td><td>Simple functions; grows into a custom framework as needs increase.</td><td>Spider/Middleware/Pipeline/Extension plug-in architecture.</td></tr>
+            <tr><td>Learning curve</td><td>Low; ideal for one-page or small-scale extraction.</td><td>Higher; requires understanding the Engine/Scheduler/Pipeline model.</td></tr>
+            <tr><td>Best fit</td><td>Learning, prototypes, single pages, quick JSON/CSV export.</td><td>Multi-page crawls, pipelines, scheduling, large/recurring datasets.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><span class="ct">Decision rule used in this assignment</span>
+        Use <b>requests + BeautifulSoup</b> when the target is a known, stable page and the goal is clarity and reproducibility (Tasks 1–3). Use <b>Scrapy</b> when the crawl needs a framework: polite concurrency, retries, middleware, reusable pipelines and future pagination (Task 4). The two are not competitors — Scrapy itself uses an HTTP downloader and CSS/XPath selectors, so the foundational skills transfer directly.
+      </div>
+    </section>
+
+    <!-- ============ 9 AI AGENTS ============ -->
+    <section class="card" id="agents">
+      <h2><span class="num">9</span>Evaluation of AI-Agent Crawlers (Optional Extension)</h2>
+      <p>The lab invites an evaluation of LLM-driven crawlers such as <strong>Crawl4AI</strong>, <strong>ScrapeGraphAI</strong> and <strong>Firecrawl</strong>. These tools shift extraction from <em>hand-written selectors</em> to <em>natural-language instructions + model reasoning</em>. They were evaluated at the architecture/concept level for this report; the submitted experiments remain deterministic and offline-reproducible so that every output can be re-run without API keys or model cost.</p>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Tool</th><th>Paradigm</th><th>Strengths</th><th>Limitations / risks</th><th>Best fit</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>Crawl4AI</b></td>
+              <td>Open-source browser-based crawler; LLM-friendly Markdown/JSON output; JS rendering.</td>
+              <td>Handles dynamic pages; clean structured output; self-hostable; no mandatory API key for basic crawling.</td>
+              <td>Heavier dependency (browser automation); extraction quality depends on model/prompt; still needs politeness controls.</td>
+              <td>Dynamic sites, RAG ingestion, Markdown conversion.</td>
+            </tr>
+            <tr>
+              <td><b>ScrapeGraphAI</b></td>
+              <td>LLM-orchestrated scraping library; generates extraction logic from a prompt.</td>
+              <td>Adapts to unknown/changed layouts; low selector maintenance; supports multiple LLM providers.</td>
+              <td>Non-deterministic output; token cost and latency; possible hallucinated fields; requires careful validation.</td>
+              <td>Exploratory extraction, heterogeneous pages, rapid prototyping.</td>
+            </tr>
+            <tr>
+              <td><b>Firecrawl</b></td>
+              <td>Managed API (plus open-source components) that converts sites to LLM-ready data.</td>
+              <td>Hosted rendering, crawling and extraction; simple API; handles JS and sitemaps.</td>
+              <td>External service / credits; data leaves the local environment; rate limits and terms apply.</td>
+              <td>Teams wanting a managed, scalable crawl-and-extract service.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid2">
+        <div class="panel teal"><h4>When AI agents win</h4>
+          <ul style="margin-bottom:0">
+            <li>Layouts are unknown, highly variable or change frequently.</li>
+            <li>The goal is unstructured-to-Markdown conversion for RAG/LLM pipelines.</li>
+            <li>Prototyping speed matters more than strict determinism.</li>
+          </ul>
+        </div>
+        <div class="panel gold"><h4>When deterministic code wins</h4>
+          <ul style="margin-bottom:0">
+            <li>Grading/reproducibility requires identical output on every run.</li>
+            <li>Fields are fixed and known (e.g. weather forecast, ranking).</li>
+            <li>Cost, privacy, auditability and offline execution matter.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout warn"><span class="ct">Recommended hybrid strategy</span>
+        A production system often combines both: use <b>Scrapy/requests</b> for polite, deterministic fetching and raw HTML capture, then optionally pass cleaned HTML to an LLM extractor for semi-structured or changing fields, with schema validation (e.g. Pydantic) and human review. For this assignment, the deterministic route is the correct pedagogical choice because it makes the HTTP–DOM–data chain fully visible and verifiable.
+      </div>
+    </section>
+
+    <!-- ============ 10 ETHICS ============ -->
+    <section class="card" id="ethics">
+      <h2><span class="num">10</span>Responsible Crawling, Robots.txt and Legal Awareness</h2>
+      <p>Web crawling must be polite and lawful. The submission follows the principles below and records the evidence.</p>
+      <ul>
+        <li><strong>robots.txt compliance:</strong> <code>weather.com.cn/robots.txt</code> was fetched and contains <code>User-agent: *</code> and <code>Allow: /</code>; Scrapy runs with <code>ROBOTSTXT_OBEY = True</code> (the crawl log shows the robots request returned 200).</li>
+        <li><strong>Rate limiting:</strong> <code>CONCURRENT_REQUESTS = 1</code> and <code>DOWNLOAD_DELAY = 1.0</code> keep the load minimal; the standalone scripts make a single GET each.</li>
+        <li><strong>Identification:</strong> every request sends a clear educational <code>User-Agent</code> (<code>PythonDataAnalysisLab/2026 ...</code>) rather than impersonating a browser or hiding the client.</li>
+        <li><strong>Scope and access control:</strong> only public, unauthenticated pages are requested. No login, CAPTCHA, token or anti-bot bypass is attempted; the Douban script stops and saves evidence if a verification/login page is returned, and the lab-sanctioned Python.org fallback is used instead.</li>
+        <li><strong>Data use:</strong> extracted data is used for educational demonstration and is not redistributed commercially; copyright and the target sites’ Terms of Service remain the responsibility of the operator.</li>
+      </ul>
+      <div class="callout ethics"><span class="ct">Ethical boundary</span>
+        Automated access is not automatically permitted. Even when <code>robots.txt</code> allows a path, the operator’s Terms of Service, privacy law and the volume/frequency of requests still apply. This report documents a low-volume, read-only, educational exercise; it should not be interpreted as permission to scrape at scale or to bypass access controls.
+      </div>
+    </section>
+
+    <!-- ============ 11 TROUBLESHOOTING ============ -->
+    <section class="card" id="troubleshoot">
+      <h2><span class="num">11</span>Problems Encountered, Root Causes and Resolutions</h2>
+      <p>Honest documentation of failures is part of the assignment. The following issues were encountered during the real execution and resolved in the submitted code.</p>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Problem observed</th><th>Root cause</th><th>Resolution implemented</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Douban votes selector <code>.star span:last-child</code> returned an empty string.</td>
+              <td>The live 2026 page flattened the rating block: votes now appear as a plain <code>&lt;span&gt;3369055人评价&lt;/span&gt;</code> inside the <code>.rating_num</code> parent, with no <code>.star</code> wrapper.</td>
+              <td>Dual-selector strategy in <code>extract_votes()</code>: try the legacy selector first, then scan the rating parent’s spans for text containing “评价”; parse the integer with a regex. Works across both mark-up variants.</td>
+            </tr>
+            <tr>
+              <td>Scrapy emitted <code>ScrapyDeprecationWarning</code> for pipeline methods.</td>
+              <td>Scrapy 2.20 deprecates the legacy <code>(self, spider)</code> lifecycle signature.</td>
+              <td>Use the modern no-argument signatures <code>open_spider(self)</code>, <code>process_item(self, item)</code>, <code>close_spider(self)</code>; the re-run is clean.</td>
+            </tr>
+            <tr>
+              <td>Chinese characters appeared as mojibake in the Windows console.</td>
+              <td>Console code page / output encoding mismatch with UTF-8 data.</td>
+              <td>Set <code>$env:PYTHONIOENCODING="utf-8"</code> before running; all files are written with explicit <code>encoding="utf-8"</code> and <code>ensure_ascii=False</code> for JSON.</td>
+            </tr>
+            <tr>
+              <td>Risk of saving an HTML error page as <code>python-logo.png</code>.</td>
+              <td>A server can return 200 with an HTML body for a missing resource.</td>
+              <td><code>raise_for_status()</code> plus a <code>Content-Type</code> <code>image/</code> guard before <code>write_bytes()</code>, followed by Pillow verification.</td>
+            </tr>
+            <tr>
+              <td>Wind direction duplicated (day and night repeat “西南风”).</td>
+              <td>The forecast markup lists the same direction in both day and night nodes.</td>
+              <td><code>list(dict.fromkeys(directions))</code> de-duplicates while preserving order, then appends the wind-force label.</td>
+            </tr>
+            <tr>
+              <td>Potential indefinite hang on slow network.</td>
+              <td>No timeout by default in some clients.</td>
+              <td>Explicit timeouts: <code>urlopen(timeout=15)</code> and <code>requests.get(timeout=(5, 20))</code> (connect, read).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout ok"><span class="ct">Final status (2026-11-29)</span>
+        All four required tasks completed successfully against live targets: Task 1 HTTP 200 (90,328 B); Task 2 valid PNG (15,770 B, 580×164); Task 3a 25 Douban records; Task 3b 6 Python.org events; Task 4 7 Kunming items with <code>finish_reason: finished</code>. No unresolved errors remain; raw HTML and logs are retained as evidence.
+      </div>
+    </section>
+
+    <!-- ============ 12 CONCLUSION ============ -->
+    <section class="card" id="conclusion">
+      <h2><span class="num">12</span>Conclusion and Learning Outcomes</h2>
+      <p>This laboratory delivered a complete, executed and reproducible web-crawling progression. Starting from the standard-library <code>urllib</code> request, the work advanced through binary download with <code>requests</code>, DOM extraction with BeautifulSoup, and finally a framework-grade Scrapy spider with an Item Pipeline producing both text and JSON Lines output. Each layer was explained, run against real public websites, and backed by logs, raw data, screenshots and charts.</p>
+      <p>The most important transferable outcomes are:</p>
+      <ol>
+        <li><strong>The universal pipeline</strong> — request, transport, response, decode, parse, extract, validate and persist — applies to every crawler regardless of library.</li>
+        <li><strong>Tool choice follows scale and structure</strong> — simple scripts for known single pages; Scrapy for asynchronous, pipeline-based crawls.</li>
+        <li><strong>Robustness is engineered</strong> — timeouts, headers, encoding handling, content-type guards, fallback selectors, de-duplication and explicit error paths.</li>
+        <li><strong>Honest evidence matters</strong> — real outputs, logs and documented markup changes make the work verifiable and teachable.</li>
+        <li><strong>Responsibility is part of the craft</strong> — robots.txt, rate limiting, identification and access-control respect are non-negotiable.</li>
+      </ol>
+      <h3>Possible extensions (beyond the required scope)</h3>
+      <ul>
+        <li>Paginate Douban Top 250 across all 10 pages with polite delays and a Scrapy <code>Request</code> callback.</li>
+        <li>Add an Item Loader for field normalisation and a database pipeline (SQLite/PostgreSQL) alongside the file pipelines.</li>
+        <li>Schedule the Kunming spider daily with a cron job and diff consecutive forecasts.</li>
+        <li>Hybrid AI extraction for changing layouts, guarded by schema validation and human review.</li>
+        <li>Add unit tests for the selector functions using the saved raw HTML fixtures.</li>
+      </ul>
+      <p style="margin-bottom:0"><strong>Final statement:</strong> the submission demonstrates not only that the four tasks run, but why each tool and step exists, how data flows through a crawler, and how to debug and document real-world changes — the core competencies of a data-processing engineer.</p>
+    </section>
+
+    <!-- ============ 13 REFERENCES ============ -->
+    <section class="card" id="refs">
+      <h2><span class="num">13</span>References and Sources</h2>
+      <p class="src">All live data were captured on 2026-11-29 from the public targets below. Software documentation was consulted for API behaviour and version compatibility.</p>
+      <ol class="refs">
+        <li>Python Software Foundation. <em>urllib.request — Extensible library for opening URLs.</em> <a href="https://docs.python.org/3/library/urllib.request.html" target="_blank" rel="noopener">https://docs.python.org/3/library/urllib.request.html</a></li>
+        <li>Requests. <em>Requests: HTTP for Humans™.</em> <a href="https://requests.readthedocs.io/" target="_blank" rel="noopener">https://requests.readthedocs.io/</a></li>
+        <li>Beautiful Soup. <em>Beautiful Soup 4 Documentation.</em> <a href="https://www.crummy.com/software/BeautifulSoup/bs4/doc/" target="_blank" rel="noopener">https://www.crummy.com/software/BeautifulSoup/bs4/doc/</a></li>
+        <li>Scrapy. <em>Scrapy Documentation — Architecture, Spiders, Item Pipelines.</em> <a href="https://docs.scrapy.org/en/latest/" target="_blank" rel="noopener">https://docs.scrapy.org/en/latest/</a></li>
+        <li>China Weather Network. <em>Yunnan weather index</em> and <em>Kunming 7-day forecast (101290101).</em> <a href="https://www.weather.com.cn/" target="_blank" rel="noopener">https://www.weather.com.cn/</a></li>
+        <li>Douban. <em>Movie Top 250.</em> <a href="https://movie.douban.com/top250" target="_blank" rel="noopener">https://movie.douban.com/top250</a></li>
+        <li>Python Software Foundation. <em>Python Events.</em> <a href="https://www.python.org/events/python-events/" target="_blank" rel="noopener">https://www.python.org/events/python-events/</a></li>
+        <li>RFC 9309. <em>Robots Exclusion Protocol.</em> <a href="https://www.rfc-editor.org/rfc/rfc9309" target="_blank" rel="noopener">https://www.rfc-editor.org/rfc/rfc9309</a></li>
+        <li>Crawl4AI. <em>Open-source LLM-friendly web crawler.</em> <a href="https://github.com/unclecode/crawl4ai" target="_blank" rel="noopener">https://github.com/unclecode/crawl4ai</a></li>
+        <li>ScrapeGraphAI. <em>LLM-based web scraping library.</em> <a href="https://github.com/ScrapeGraphAI/Scrapegraph-ai" target="_blank" rel="noopener">https://github.com/ScrapeGraphAI/Scrapegraph-ai</a></li>
+        <li>Firecrawl. <em>Web scraping API for LLM-ready data.</em> <a href="https://www.firecrawl.dev/" target="_blank" rel="noopener">https://www.firecrawl.dev/</a></li>
+      </ol>
+    </section>
+
+    <!-- ============ APPENDIX A ============ -->
+    <section class="card" id="appendix">
+      <h2><span class="num">A</span>Appendix — Submission Manifest &amp; Reproduction</h2>
+      <h3>A.1 Package contents</h3>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>Report/Assignment4_WebCrawler_Report.html</code></td><td>Primary colourful HTML report (this file), opens in any browser.</td></tr>
+            <tr><td><code>Report/Assignment4_WebCrawler_Report.docx</code></td><td>DOCX companion report with embedded figures and tables.</td></tr>
+            <tr><td><code>Report/assets/</code> (21 PNG)</td><td>Hero banner, live screenshots, terminal logs, charts and architecture diagrams.</td></tr>
+            <tr><td><code>Code/01_urllib_yunnan_weather.py</code></td><td>Task 1 source (urllib GET).</td></tr>
+            <tr><td><code>Code/02_requests_download_python_logo.py</code></td><td>Task 2 source (binary image download).</td></tr>
+            <tr><td><code>Code/03_bs4_douban_top250.py</code></td><td>Task 3a source (Douban Top 250).</td></tr>
+            <tr><td><code>Code/03b_bs4_python_events.py</code></td><td>Task 3b source (Python.org events fallback).</td></tr>
+            <tr><td><code>Code/generate_figures.py</code></td><td>Regenerates all report figures from the Outputs data/logs.</td></tr>
+            <tr><td><code>Code/requirements.txt</code></td><td>Pinned dependency list.</td></tr>
+            <tr><td><code>Code/run_all.ps1</code></td><td>One-command reproduction of all four experiments.</td></tr>
+            <tr><td><code>Code/WeatherSpider/</code></td><td>Complete Scrapy project (spider, items, pipelines, settings, scrapy.cfg).</td></tr>
+            <tr><td><code>Outputs/top250.json</code> · <code>python_events.json</code></td><td>Structured extraction results.</td></tr>
+            <tr><td><code>Outputs/weather.txt</code> · <code>weather.jsonl</code></td><td>Scrapy pipeline outputs (copies of project-root files).</td></tr>
+            <tr><td><code>Outputs/pics/python-logo.png</code></td><td>Downloaded binary image (Task 2).</td></tr>
+            <tr><td><code>Outputs/raw/*.html</code></td><td>Raw fetched HTML evidence for all targets.</td></tr>
+            <tr><td><code>Outputs/logs/*.txt</code></td><td>Console logs for every run plus <code>environment.txt</code>.</td></tr>
+            <tr><td><code>README.md</code></td><td>Quick-start guide and submission checklist.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>A.2 Reproduction commands</h3>
+      <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="fname">PowerShell — run from the submission root</span><button>Copy</button></div>
+<pre class="code">python -m pip install -r Code/requirements.txt
+$env:PYTHONIOENCODING = "utf-8"
+
+python Code/01_urllib_yunnan_weather.py
+python Code/02_requests_download_python_logo.py
+python Code/03_bs4_douban_top250.py
+python Code/03b_bs4_python_events.py
+
+cd Code/WeatherSpider
+scrapy crawl everyCity
+cd ../..
+
+python Code/generate_figures.py     # optional: regenerate Report/assets figures</pre>
+      <p class="src">The included <code>Code/run_all.ps1</code> executes the same sequence and tees logs into <code>Outputs/logs/</code>. Network access to the five public targets is required; no API keys are needed.</p>
+
+      <h3>A.3 Submission checklist</h3>
+      <ul>
+        <li>✅ Task 1 code + real run + raw HTML + log.</li>
+        <li>✅ Task 2 code + downloaded <code>python-logo.png</code> + log.</li>
+        <li>✅ Task 3 code + <code>top250.json</code> (25 records) + fallback <code>python_events.json</code> (6 records).</li>
+        <li>✅ Task 4 Scrapy project + <code>weather.txt</code> + optional <code>weather.jsonl</code> + crawl log.</li>
+        <li>✅ Report (HTML + DOCX) with many real images, diagrams, tables and analysis.</li>
+        <li>✅ Environment record, honest problem log, ethics/robots discussion and references.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+<footer class="foot">
+  Prepared by <b>UDDIN MEJBAH (20243120031)</b> · Software Engineering · Assignment 4 — Web Crawler Progressive Practice<br>
+  All crawler outputs in this report were generated by executing the included code on 2026-11-29. Websites are public educational targets; robots.txt and rate limits were respected.
+</footer>
+<div id="lightbox"><img alt="Enlarged figure"></div>
+<script>
+document.querySelectorAll('.codehead button').forEach(function(b){b.addEventListener('click',async function(){
+  var pre=b.closest('.codehead').nextElementSibling;var txt=pre.innerText;
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copied!'}catch(e){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();b.textContent='Copied!'}
+  setTimeout(function(){b.textContent='Copy'},1400);
+});});
+var lb=document.getElementById('lightbox'),lbimg=lb.querySelector('img');
+document.querySelectorAll('figure.fig img').forEach(function(im){im.addEventListener('click',function(){lbimg.src=im.src;lb.classList.add('show')})});
+lb.addEventListener('click',function(){lb.classList.remove('show');lbimg.src=''});
+var links=[...document.querySelectorAll('#toc a')],secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function spy(){var y=window.scrollY+120,cur=secs[0];secs.forEach(s=>{if(s.offsetTop<=y)cur=s});links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur.id))}
+window.addEventListener('scroll',spy,{passive:true});spy();
+</script>
+</body>
+</html>
